@@ -1,0 +1,31 @@
+{
+ "preregistration": {
+  "title": "Real versus synthetic CMB classifier test for Paper 1",
+  "written": "2026-10-24, before any classifier result was seen",
+  "question": "Can a classifier tell the real ADNI4 CMBs from the synthetic CMBs of dataset_v2_x5?",
+  "criterion": "The synthetic CMBs count as indistinguishable if the mean out-of-fold AUC is at most 0.55 for the magnitude model and for the phase model (criterion fixed in the original method plan). Every result is reported, whatever it is.",
+  "real": "primary: the 13 Definite ADNI4 CMBs (9 subjects); secondary: all 19 (13 Definite + 6 Possible)",
+  "synthetic": "all 1,960 CMBs of dataset_v2_x5 (49 hosts x 5 variants)",
+  "processing": [
+   "a 48 x 48 x 16 native patch with all 5 echoes of magnitude and phase; real CMBs are cut around the ADNI read marker, synthetic CMBs are the saved patches around the inserted lesion",
+   "the same re-centring rule for both: the voxel with the lowest smoothed echo-5 / echo-1 magnitude ratio within +-3 voxels in-plane and +-1 slice of the patch centre, ignoring voxels darker than 0.3 x the patch median at echo 1",
+   "magnitude of each echo divided by the median tissue signal in the in-plane annulus of radius 12 to 20 voxels on the centre slice",
+   "phase of each echo high-pass filtered: angle(z * conj(gaussian(z))), z = exp(i phase), sigma (8, 8, 2.5) voxels, on the whole patch",
+   "a 15 x 15 x 5 crop around the re-centred voxel, all 5 echoes, flattened (5,625 values per image type)"
+  ],
+  "models": {
+   "magnitude": "standardise, PCA to 10 components (fitted on the training folds only), L2 logistic regression C = 1 with balanced class weights",
+   "phase": "the same model on the high-pass phase crop",
+   "both": "the same model on magnitude and phase together"
+  },
+  "validation": "StratifiedGroupKFold, 5 folds, groups = real subject or synthetic host, 50 repeats with seeds 0 to 49; AUC of the out-of-fold probabilities of each repeat; the reported AUC is the mean over repeats",
+  "uncertainty": "95% interval: cluster bootstrap (2,000 resamples of real subjects and of hosts) of the repeat-averaged out-of-fold scores; p value: 200 random permutations of the labels, each scored with one 5-fold run",
+  "secondary": [
+   "the same three models with all 19 real CMBs",
+   "the six lesion statistics of Table 4.1 (dR2s, p0_1, p1_2, p2_3, ring_e5, axial_e5; measured with the same code for real and synthetic) with standardise + L2 logistic regression, same validation"
+  ],
+  "control": "tissue next to the lesion: four 15 x 15 x 5 crops per patch centred at in-plane voxels (9, 9), (9, 38), (38, 9), (38, 38) of the centre slice (about 11 mm from the lesion), processed the same way; classifier real-subject tissue vs host tissue with the same three models and 20 repeats. This shows how much of any separation comes from differences between the scans rather than from the lesions."
+ },
+ "sha256": "20989a1b4afdc0b3440c4c370bdfafdb74ab076b367623110c7743c04da193ee",
+ "saved": "2026-10-24 09:14:30"
+}
